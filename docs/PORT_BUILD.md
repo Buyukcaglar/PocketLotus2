@@ -20,7 +20,7 @@ The release zip holds the files of the built core that contain no game: `Cores/B
 | A C99 compiler for the PC runner | Yes, MSYS2 UCRT64 gcc at `C:/msys64/ucrt64/bin` |
 | The user's disk 1 and disk 2 files extracted under `analysis/media/F1023201/extracted` and `F1023202/extracted` | Yes, from the October analysis (`analysis/media/inspect_media.py`) |
 | RISC-V toolchain and `make` | Yes, MSYS2 packages `mingw-w64-ucrt-x86_64-riscv64-unknown-elf-gcc`, `-binutils`, `-newlib` (gcc 16.1.0) |
-| Full openfpgaSDK checkout with `runtime/` | Yes, `build/deps/openfpgaSDK` at commit `91864a6` |
+| Full openfpgaSDK checkout with `runtime/` | Yes, `build/deps/openfpgaSDK` at commit `e9368d8` |
 | SDL2 for the desktop self-test | Yes, MSYS2 package `mingw-w64-ucrt-x86_64-SDL2` |
 | QEMU for the instruction-count benchmark | Yes, MSYS2 package `mingw-w64-ucrt-x86_64-qemu` |
 | POSIX gcc for the SDK simulator (`tools/qsim` needs `sys/mman.h`) | Yes, MSYS2 package `gcc` at `C:/msys64/usr/bin` |
