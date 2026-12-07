@@ -529,7 +529,7 @@ def load_extra(build):
     seen_path = build / "leaders_seen.txt"
     if seen_path.exists():                  # fallback entry points from the last translated run
         extra |= set(int(x, 16) for x in seen_path.read_text().split())
-        extra_path.write_text("".join(f"{a:x}\n" for a in sorted(extra)))
+        extra_path.write_text("".join(f"{a:x}\n" for a in sorted(extra)), newline="\n")
         seen_path.unlink()
     return sorted(extra)
 
@@ -602,7 +602,8 @@ def main():
     out.append(f"const unsigned recomp_region_count = {len(regions)};")
     gen = args.build / "gen"
     gen.mkdir(parents=True, exist_ok=True)
-    (gen / "lotus_gen.c").write_text("\n".join(out) + "\n")
+    # LF on every OS, so the file (and its hash in maps/expected.json) is the same everywhere.
+    (gen / "lotus_gen.c").write_text("\n".join(out) + "\n", newline="\n")
 
 
 if __name__ == "__main__":

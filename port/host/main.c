@@ -31,6 +31,42 @@ void host_log(const char *fmt, ...)
     va_end(ap);
 }
 
+#ifndef _WIN32
+#include <dirent.h>
+#include <strings.h>
+/* RISC OS and Windows ignore case in file names; other hosts do not. The
+   extracted files keep the disk's case ("Krisalis") while the game asks for
+   "krisalis", so resolve rel under root one component at a time, ignoring case. */
+static FILE *fopen_nocase(const char *root, const char *rel)
+{
+    char path[320], comp[160];
+    snprintf(path, sizeof path, "%s", root);
+    while (*rel) {
+        size_t n = strcspn(rel, "/");
+        if (n == 0 || n >= sizeof comp) return NULL;
+        memcpy(comp, rel, n);
+        comp[n] = 0;
+        rel += n + (rel[n] == '/');
+        DIR *d = opendir(path);
+        if (!d) return NULL;
+        struct dirent *e;
+        int found = 0;
+        while ((e = readdir(d)) != NULL) {
+            if (strcasecmp(e->d_name, comp) == 0) {
+                size_t len = strlen(path);
+                if (len + 1 + strlen(e->d_name) >= sizeof path) break;
+                snprintf(path + len, sizeof path - len, "/%s", e->d_name);
+                found = 1;
+                break;
+            }
+        }
+        closedir(d);
+        if (!found) return NULL;
+    }
+    return fopen(path, "rb");
+}
+#endif
+
 static FILE *open_guest(const char *guest_name)
 {
     char rel[160], path[320];
@@ -46,6 +82,12 @@ static FILE *open_guest(const char *guest_name)
         FILE *f = fopen(path, "rb");
         if (f) return f;
     }
+#ifndef _WIN32
+    for (int i = 0; roots[i]; i++) {
+        FILE *f = fopen_nocase(roots[i], rel);
+        if (f) return f;
+    }
+#endif
     return NULL;
 }
 

@@ -12,7 +12,7 @@ import json
 import sys
 from pathlib import Path
 
-CATEGORY = "openfpgaOS"
+CATEGORY = "Computer"          # beside the other home computer cores (Amiga, C64, ...)
 MANUFACTURER = "Krisalis"
 URL = "https://github.com/Buyukcaglar/PocketLotus2"
 

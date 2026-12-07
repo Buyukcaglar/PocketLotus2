@@ -26,7 +26,9 @@ def collect():
         "boot/packed": (BUILD / "packed_8000.bin").read_bytes(),
     }
     for base in (DISK1, DISK2):
-        for path in sorted(base.rglob("*")):
+        # Sort as Windows does (case folded, "\" separators) on every OS: this is the
+        # order of the files in the pack, whose hash is in maps/expected.json.
+        for path in sorted(base.rglob("*"), key=lambda p: str(p.relative_to(base)).replace("/", "\\").lower()):
             if not path.is_file():
                 continue
             name = path.relative_to(base).as_posix().lower()
