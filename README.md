@@ -65,7 +65,7 @@ python3 build_core.py                      # game files in ./Lotus
 python3 build_core.py path/to/disks --sd /path/to/pocket-sd
 ```
 
-The builder checks your files against the known release, decrypts and translates the program, builds the asset pack, downloads the openfpgaOS SDK at the tested commit and compiles the core. It compares each intermediate result with the tested build, so a finished run gives the same game. The result goes to `PocketLotus2-SD` (`--out` to change), and also onto the card with `--sd`. Copy its `Assets`, `Cores` and `Platforms` folders to the root of the Pocket's SD card. The core appears under the **openfpgaOS** category as **PocketLotus2**. A build takes about a minute once the tools are installed.
+The builder checks your files against the known release, decrypts and translates the program, builds the asset pack, downloads the openfpgaOS SDK at the tested commit and compiles the core. It compares each intermediate result with the tested build, so a finished run gives the same game. The result goes to `PocketLotus2-SD` (`--out` to change), and also onto the card with `--sd`. Copy its `Assets`, `Cores` and `Platforms` folders to the root of the Pocket's SD card. The core appears under the **Computer** category as **PocketLotus2**. A build takes about a minute once the tools are installed.
 
 The [release](https://github.com/Buyukcaglar/PocketLotus2/releases/latest) has the source and a zip of the core's files that contain no game: the openfpgaOS core, the Pocket core and platform definitions and the platform art. The builder writes the same files along with the game, so the zip is not needed to build.
 

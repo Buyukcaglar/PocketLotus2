@@ -67,6 +67,9 @@ def run(cmd, cwd=ROOT, env=None, quiet=True):
     """Run a command; on failure show its output and stop."""
     shown = " ".join(str(c) for c in cmd)
     full_env = dict(os.environ, **(env or {}))
+    # Find the program on PATH ourselves: Windows looks in System32 first, where
+    # "bash" is WSL's, not the MSYS2 or Git bash the build needs.
+    cmd = [shutil.which(str(cmd[0])) or cmd[0]] + list(cmd[1:])
     if quiet:
         r = subprocess.run([str(c) for c in cmd], cwd=cwd, env=full_env,
                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace")
@@ -345,7 +348,7 @@ def main():
 
     print(f"\nDone. Copy the Assets, Cores and Platforms folders from {targets[0]} to the root of the")
     print(f"Pocket's SD card (merge them with the folders already there). The core is listed as {CORE_NAME}")
-    print("under openfpgaOS. These files contain the game: keep them for your own use, do not share them.")
+    print("under Computer. These files contain the game: keep them for your own use, do not share them.")
 
 
 if __name__ == "__main__":
