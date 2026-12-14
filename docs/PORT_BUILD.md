@@ -86,7 +86,7 @@ Coverage accumulates across `lotus_host_cov` runs, so run it once per scripted s
 One-time, in `build/deps/openfpgaSDK`:
 
 ```sh
-bash scripts/customize.sh --batch --name "PocketLotus2" --short lotus2 --author "Buyukcaglar" --platform lotus2 --version 1.0 --variant os25
+bash scripts/customize.sh --batch --name "PocketLotus2" --short lotus2 --author "Buyukcaglar" --platform lotus2 --version 1.1 --variant os25
 ```
 
 Then, from the repository root:

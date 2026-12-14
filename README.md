@@ -21,13 +21,13 @@ PocketLotus2 brings the Acorn Archimedes version of **Lotus Turbo Challenge 2** 
 
 ## Status
 
-Version 1.0. It runs on the Analogue Pocket; name entry, saving and the race picture are confirmed on the device. Not yet tested: link-cable play between two real Pockets (it is tested between two desktop instances), the courses on the second disk, and two controllers on a Dock.
+Version 1.1. It runs on the Analogue Pocket; name entry, saving and the race picture are confirmed on the device. Version 1.1 builds against openfpgaOS SDK 1.0.0, keeps the music and sound steady on it (the game is paced by the clock and skips a picture when it falls behind), and centres the race picture on the current Pocket bitstreams. Not yet tested: link-cable play between two real Pockets (it is tested between two desktop instances), the courses on the second disk, and two controllers on a Dock.
 
 | Area | State |
 | --- | --- |
 | Loader decryption | Done statically; the protected disk sector is not needed |
 | ARM to C recompiler | 18,818 game and 1,728 music instructions translated; matches the interpreter frame for frame |
-| Pocket core | Runs on the device; about 1.4 M of the 2 M processor cycles per frame in a one-player race, about 1.6 M in linked play (SDK simulator estimate) |
+| Pocket core | Runs on the device; a frame takes about 18 to 22 ms of the 20 ms a 50 Hz frame allows at the SDK's 95 MHz (measured on a Pocket, menu and attract race), so a picture is skipped now and then while the game and sound keep their full rate. The SDK simulator estimates 1.4 M cycles per one-player race frame and 1.6 M in linked play, below what the device takes |
 | Input | Pad 1 is player 1 and pad 2 is player 2; two Pockets over the link cable |
 | Audio | Original music module, run as recompiled code, plus race sound |
 

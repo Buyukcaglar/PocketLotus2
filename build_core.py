@@ -47,7 +47,7 @@ SDK = ROOT / "build" / "deps" / "openfpgaSDK"
 EXPECTED = json.loads((MAPS / "expected.json").read_text())
 PKG_ROOT = "Apps/Games/!LOTUS/"
 NEEDED_IN_PACKAGE = ["Loader", "MusMod2", "Krisalis", "DISK1/", "DISK2/"]
-CORE_NAME, CORE_AUTHOR, CORE_VERSION = "PocketLotus2", "Buyukcaglar", "1.0"
+CORE_NAME, CORE_AUTHOR, CORE_VERSION = "PocketLotus2", "Buyukcaglar", "1.1"
 EXE = ".exe" if os.name == "nt" or sys.platform in ("msys", "cygwin") else ""
 
 

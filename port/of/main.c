@@ -51,7 +51,6 @@ static void play_sound(void)
 
 static int out_w = SCREEN_W, out_h = SCREEN_H, out_stride = SCREEN_W * 2;
 static unsigned bench_frames;         /* scripted session length, 0 in normal play */
-static int display_is_50hz;           /* the display refresh matches the game: flips can pace it */
 
 void host_log(const char *fmt, ...)
 {
@@ -117,13 +116,16 @@ static void video_setup(void)
     audio_capacity = of_audio_free();       /* the whole ring while nothing plays */
 }
 
-static void present(void)
+/* Send this frame's sound and, when draw is set, its picture. A frame that is
+   not drawn keeps the previous picture on screen and saves the conversion. */
+static void present(int draw)
 {
+    play_sound();
+    if (!draw) return;
     uint8_t *fb = (uint8_t *)of_video_surface16();
     int skip = (SCREEN_H - out_h) / 2;
     if (skip < 0) skip = 0;
     if (out_w >= SCREEN_W) machine_render_565((uint16_t *)fb, (unsigned)out_stride, (unsigned)skip, (unsigned)out_h, 1);
-    play_sound();
 #ifdef OF_PC
     /* desktop self-test: LOTUS_SHOT=frames writes the presented picture and exits */
     static int shot = -1, count;
@@ -142,14 +144,22 @@ static void present(void)
     }
 #endif
     of_video_flip();
-    if (display_is_50hz && !bench_frames) of_video_wait_flip();
 }
 
 /* The game is a 50 Hz program: one frame of it is 20 ms of game time and of sound.
-   The clock decides when the next frame runs, so speed and music tempo are right
-   on any display. Where the display itself runs at 50 Hz the flip in present()
-   already waits for it and this returns at once. */
+   The clock alone decides when the next frame runs, so speed and music tempo are
+   right on any display. The flip never waits for the display: from SDK 1.0 the
+   Pocket really refreshes at 50 Hz, and a frame that missed a refresh by a little
+   then waited for the next one and took 40 ms, which halved the speed and starved
+   the sound. Some menu and race frames take about 20 ms on the Pocket (more at
+   95 MHz, from SDK 0.9.9), so the loop falls behind now and then; it catches up by
+   skipping the picture of the next frame or two (frame_draw), while the game and
+   its sound keep their full rate. */
 #define FRAME_US 20000u
+#define CATCH_UP_US 8000              /* this far behind: skip the next picture */
+#define MAX_SKIPPED 3                 /* draw at least every fourth frame */
+
+static int32_t behind_us;             /* how late the last frame finished */
 
 static void pace(void)
 {
@@ -158,23 +168,20 @@ static void pace(void)
     uint32_t now = of_time_us();
     if (!started || (int32_t)(now - due) > 5 * (int32_t)FRAME_US) { due = now; started = 1; }   /* (re)start after a stall */
     due += FRAME_US;
+    behind_us = (int32_t)(now - due);
     while ((int32_t)(due - (now = of_time_us())) > 0) {
         uint32_t left = due - now;
         if (left > 2000) usleep(left - 1000);
     }
 }
 
-/* Time a few flips to learn whether the display refresh is the game's 50 Hz. */
-static void measure_display(void)
+/* Whether to draw this frame: not while catching up, except every fourth frame. */
+static int frame_draw(void)
 {
-    uint32_t t0, t1;
-    of_video_flip(); of_video_wait_flip();
-    t0 = of_time_us();
-    for (int i = 0; i < 8; i++) { of_video_flip(); of_video_wait_flip(); }
-    t1 = of_time_us();
-    uint32_t period = (t1 - t0) / 8;
-    display_is_50hz = period > 19000 && period < 21000;
-    printf("display period %u us: %s\n", (unsigned)period, display_is_50hz ? "pacing by flips" : "pacing by clock");
+    static int skipped;
+    if (bench_frames || behind_us < CATCH_UP_US || skipped >= MAX_SKIPPED) { skipped = 0; return 1; }
+    skipped++;
+    return 0;
 }
 
 /* One pad as 16 bits, the unit that crosses the link cable. */
@@ -351,12 +358,11 @@ int main(int argc, char **argv)
     if (!bench_frames) video_refresh_50hz();
     load_pack();
     machine_init();
-#ifndef OF_PC
-    /* The Pocket shows the framebuffer 2 pixels right of where the core puts it
-       (a screenshot of the race had 6 black columns on the left and 2 on the right
-       where the framebuffer has 4 and 4), so the race picture moves 2 more left. */
-    M.display_shift = 2;
-#endif
+    /* M.display_shift stays 0. Pocket bitstreams before SDK 0.9.9 showed the
+       framebuffer 2 pixels right of where the core put it, and version 1.0 moved
+       the race picture 2 more left to allow for it; from SDK 0.9.9 the picture is
+       where the core puts it, and the extra shift left 2 more empty columns on
+       the right than on the left. */
 #ifdef LOTUS_RECOMP
     hybrid_install();
 #endif
@@ -370,14 +376,13 @@ int main(int argc, char **argv)
     if (role != LINK_OFF && link_start(role, 30000)) M.view_player = (role == LINK_HOST) ? 1 : 2;
     else if (bench_frames && bench_view) M.view_player = bench_view;
     save_start(!bench_frames && !link_active());
-    if (!bench_frames) measure_display();
     uint32_t t0 = bench_frames ? 0 : of_time_ms();
     for (unsigned frame = 0; !M.fatal; frame++) {
         read_input(frame);
         machine_run_frame();
         if (link_active() && frame % LINK_CHECK_FRAMES == LINK_CHECK_FRAMES - 1) link_check(frame, state_hash());
         save_frame(frame);
-        present();
+        present(frame_draw());
         if (!bench_frames) pace();
         if (!bench_frames && (frame % 250) == 249) {   /* the simulator measures bench runs itself */
             uint32_t t1 = of_time_ms();

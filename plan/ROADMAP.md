@@ -44,7 +44,7 @@ State: met over 40,000 autopiloted frames including several races, game over and
 ## M3 First light on the Pocket
 
 1. Working SDK checkout with runtime files, RISC-V toolchain and `make`. **Done** (see [PORT_BUILD.md](../docs/PORT_BUILD.md)).
-2. `port/of`: video mode, input, asset pack loading through a data slot, frame pacing. **Done**, verified in the SDK desktop shim and the SDK simulator. Pacing: the 50 Hz flip when the display really runs at 50 Hz, otherwise a 20 ms clock (the desktop shim flips at 60 Hz, which had made the game and music run fast).
+2. `port/of`: video mode, input, asset pack loading through a data slot, frame pacing. **Done**, verified in the SDK desktop shim and the SDK simulator. Pacing: a 20 ms clock on every display (the desktop shim flips at 60 Hz, which had made the game and music run fast); the flip never waits for the display. A frame that falls more than 8 ms behind skips the picture of the next frame, at most three in a row, so the game and its sound keep their full rate. Until SDK 1.0 the port paced by the flip on a 50 Hz display; SDK 1.0 is the first to give a real 50 Hz refresh, and frames just over 20 ms (95 MHz since SDK 0.9.9) then waited a whole refresh, halving the speed and starving the sound (measured on a Pocket, 15 December 2026).
 3. Asset pack builder from the user's disks. **Done** (`tools/lotus/pack.py`).
 4. Custom core package through the SDK so that the Pocket menu entry starts the game. **Built**, not yet run.
 5. Run on a Pocket: copy `build/deps/openfpgaSDK/build/pocket/lotus2` to the SD card, check picture, controls and the frame time the program prints. **Done**: the core appears under Computer and plays (the platform ID must be lowercase, `lotus2`).
@@ -69,6 +69,8 @@ Exit: a complete race on a Pocket at full speed with sound.
 ## M6 Packaging
 
 User-side build from the user's own disks, core ZIP layout, documentation, licence notices, audit that no game content is in the published tree.
+
+Version 1.1 (15 December 2026): built against openfpgaOS SDK 1.0.0; the game is paced by the clock and skips a picture when it falls behind, which keeps the sound steady (SDK 1.0 made the old flip pacing halve the speed); the race picture no longer moves 2 extra pixels left, which the SDK 0.9.9 bitstream fix made wrong (on SDK 1.0 the right edge showed more empty columns than the left). The steady sound is checked on a Pocket.
 
 State: done for version 1.0 (24 November 2026). The builder makes the core from the disk images or the JASPP package and checks every intermediate result; the release holds the source and a zip of the core files that contain no game. The platform art (the title logo) is published in the README and the release by the author's decision.
 
