@@ -20,7 +20,7 @@ The release zip holds the files of the built core that contain no game: `Cores/B
 | A C99 compiler for the PC runner | Yes, MSYS2 UCRT64 gcc at `C:/msys64/ucrt64/bin` |
 | The user's disk 1 and disk 2 files extracted under `analysis/media/F1023201/extracted` and `F1023202/extracted` | Yes, from the October analysis (`analysis/media/inspect_media.py`) |
 | RISC-V toolchain and `make` | Yes, MSYS2 packages `mingw-w64-ucrt-x86_64-riscv64-unknown-elf-gcc`, `-binutils`, `-newlib` (gcc 16.1.0) |
-| Full openfpgaSDK checkout with `runtime/` | Yes, `build/deps/openfpgaSDK` at commit `91864a6` |
+| Full openfpgaSDK checkout with `runtime/` | Yes, `build/deps/openfpgaSDK` at commit `792677f` (sdk-v1.0.0) |
 | SDL2 for the desktop self-test | Yes, MSYS2 package `mingw-w64-ucrt-x86_64-SDL2` |
 | QEMU for the instruction-count benchmark | Yes, MSYS2 package `mingw-w64-ucrt-x86_64-qemu` |
 | POSIX gcc for the SDK simulator (`tools/qsim` needs `sys/mman.h`) | Yes, MSYS2 package `gcc` at `C:/msys64/usr/bin` |
@@ -124,7 +124,7 @@ PATH=/c/msys64/usr/bin:$PATH make CC=/usr/bin/gcc qsim
 PATH=/c/msys64/usr/bin:$PATH ./qsim ../../.obj/lotus2/app.elf --app ../../../../../port/of/qsim/lotus2/lotus2.app     --data-dir ../../../../lotus --out ../../../../qsim/race --args "bench 3000" --profile
 ```
 
-`bench N` makes the program play a built-in session for N frames without waiting for the display and print `BENCH DONE`; the slot registry and clock are not used in that mode because the simulator does not provide them. Results on 23 November 2026: 3,000 frames (attract, menu, 1,700 race frames) take 4.85 G estimated cycles; the difference against a 1,600-frame run gives 1.36 M cycles per race frame, of which 0.40 M is the display conversion. The budget at 100 MHz and 50 Hz is 2 M.
+`bench N` makes the program play a built-in session for N frames without waiting for the display and print `BENCH DONE`; the slot registry and clock are not used in that mode because the simulator does not provide them. Results on 23 November 2026: 3,000 frames (attract, menu, 1,700 race frames) take 4.85 G estimated cycles; the difference against a 1,600-frame run gives 1.36 M cycles per race frame, of which 0.40 M is the display conversion. The budget at 100 MHz and 50 Hz was 2 M; at 95 MHz (SDK 0.9.9 and later) it is 1.9 M.
 
 ## Instruction-count benchmark
 

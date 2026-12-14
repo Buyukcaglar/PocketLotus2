@@ -4,11 +4,11 @@ This describes the recompilation route adopted on 22 November 2026. It replaces 
 
 ## Goal
 
-A Pocket core that runs Lotus Turbo Challenge 2. The core is the stock openfpgaOS bitstream and kernel from [openfpgaSDK](https://github.com/openfpgaOS/openfpgaSDK) (VexiiRiscv rv32imafc at 100 MHz, 64 MiB SDRAM) with one application: the game's own ARM code translated to C, linked against a runtime that stands in for the parts of RISC OS and the Archimedes that the game touches. No FPGA logic is written for this route.
+A Pocket core that runs Lotus Turbo Challenge 2. The core is the stock openfpgaOS bitstream and kernel from [openfpgaSDK](https://github.com/openfpgaOS/openfpgaSDK) (VexiiRiscv rv32imafc at 95 MHz since SDK 0.9.9, 64 MiB SDRAM) with one application: the game's own ARM code translated to C, linked against a runtime that stands in for the parts of RISC OS and the Archimedes that the game touches. No FPGA logic is written for this route.
 
 ## Why recompile
 
-The game executes about 86,000 ARM instructions per 50 Hz frame, measured over the first 2,000 frames in the reference harness, which is about 4.3 million per second. An interpreter on the 100 MHz RISC-V would have roughly 23 host cycles per guest instruction, which is not enough. Translated C needs only a few host instructions per guest instruction and leaves room for video conversion and audio.
+The game executes about 86,000 ARM instructions per 50 Hz frame, measured over the first 2,000 frames in the reference harness, which is about 4.3 million per second. An interpreter on the 95 MHz RISC-V would have roughly 22 host cycles per guest instruction, which is not enough. Translated C needs only a few host instructions per guest instruction and leaves room for video conversion and audio.
 
 The interpreter still matters: it is the reference that translated code is checked against, and the fallback for any code the translator has not covered.
 
